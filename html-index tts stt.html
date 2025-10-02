@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TTS & STT App</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 30px; }
+    textarea { width: 80%; height: 100px; font-size: 16px; }
+    button { margin: 10px; padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    select { font-size: 16px; padding: 5px; margin: 10px; }
+    #output { border:1px solid #ccc; padding:10px; width:80%; margin:auto; min-height: 50px; }
+  </style>
+</head>
+<body>
+  <h2>🌍 Text ↔ Speech App</h2>
+
+  <textarea id="text" placeholder="اكتب النص هنا..."></textarea><br>
+
+  <label>🔊 اختر الصوت:</label>
+  <select id="voices"></select><br>
+
+  <label>🎤 اختر لغة الاستماع:</label>
+  <select id="languages">
+    <option value="ar-EG">العربية (مصر)</option>
+    <option value="en-US">English (US)</option>
+    <option value="fr-FR">Français</option>
+    <option value="de-DE">Deutsch</option>
+    <option value="es-ES">Español</option>
+    <option value="it-IT">Italiano</option>
+    <option value="ru-RU">Русский</option>
+    <option value="zh-CN">中文 (普通话)</option>
+    <option value="ja-JP">日本語</option>
+  </select><br>
+
+  <button onclick="speak()">🔊 تكلم النص</button>
+  <button onclick="startListening()">🎤 استمع</button>
+
+  <h3>📜 النص المسموع:</h3>
+  <div id="output"></div>
+
+  <script>
+    // ====== TTS (Text to Speech) ======
+    const synth = window.speechSynthesis;
+    const voiceSelect = document.getElementById("voices");
+    const textArea = document.getElementById("text");
+
+    function loadVoices() {
+      let voices = synth.getVoices();
+      voiceSelect.innerHTML = "";
+      voices.forEach((voice) => {
+        let option = document.createElement("option");
+        option.value = voice.name;
+        option.textContent = `${voice.name} (${voice.lang})`;
+        voiceSelect.appendChild(option);
+      });
+    }
+
+    loadVoices();
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speak() {
+      if (synth.speaking) synth.cancel();
+      const utter = new SpeechSynthesisUtterance(textArea.value);
+      const selectedVoice = voiceSelect.value;
+      const voices = synth.getVoices();
+      utter.voice = voices.find(v => v.name === selectedVoice);
+      synth.speak(utter);
+    }
+
+    // ====== STT (Speech to Text) ======
+    function startListening() {
+      const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.lang = document.getElementById("languages").value;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.start();
+
+      recognition.onresult = (event) => {
+        document.getElementById("output").textContent =
+          event.results[0][0].transcript;
+      };
+
+      recognition.onerror = (event) => {
+        alert("Error: " + event.error);
+      };
+    }
+  </script>
+</body>
+</html>
